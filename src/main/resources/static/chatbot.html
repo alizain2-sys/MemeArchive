@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Meme Historian — MemeArchive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-zinc-950">
+
+    <div id="navbar-root"></div>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 pt-8 pb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Left Sidebar: Archival Context & Suggested Prompts -->
+            <aside class="lg:col-span-4 space-y-6">
+                <div class="bg-[#161619] border border-white/[0.08] rounded-2xl p-6">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span>
+                        <span class="font-mono-archive text-[11px] uppercase tracking-widest text-blue-400">
+                            Gemini Archival Engine
+                        </span>
+                    </div>
+                    <h1 class="font-serif-editorial text-4xl text-zinc-100 leading-none mb-3">
+                        AI Meme Historian
+                    </h1>
+                    <p class="font-mono-archive text-xs text-zinc-400 leading-relaxed">
+                        Grounded in MemeArchive's verified repository records. Ask about origins, viral peaks, cultural subtext, or related eras.
+                    </p>
+
+                    <!-- Specimen Context Selector -->
+                    <div class="mt-5 pt-5 border-t border-white/[0.08]">
+                        <label class="block font-mono-archive text-[10px] uppercase tracking-wider text-zinc-400 mb-2">
+                            Focus Specimen (Optional)
+                        </label>
+                        <select id="context-meme-select"
+                                class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-zinc-200 outline-none focus:border-amber-300">
+                            <option value="ALL">Entire MemeArchive Repository</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Suggested Prompts -->
+                <div class="bg-[#161619] border border-white/[0.08] rounded-2xl p-5 space-y-2.5">
+                    <div class="font-mono-archive text-[10px] uppercase tracking-wider text-zinc-500 mb-1">
+                        Suggested Research Queries
+                    </div>
+                    <button type="button" class="prompt-chip w-full text-left p-3 rounded-xl bg-[#101012] hover:bg-zinc-900 border border-white/[0.07] font-mono-archive text-xs text-zinc-300 transition-colors">
+                        "Where did Hampster Dance originate?"
+                    </button>
+                    <button type="button" class="prompt-chip w-full text-left p-3 rounded-xl bg-[#101012] hover:bg-zinc-900 border border-white/[0.07] font-mono-archive text-xs text-zinc-300 transition-colors">
+                        "Why did Doge become so popular in 2013?"
+                    </button>
+                    <button type="button" class="prompt-chip w-full text-left p-3 rounded-xl bg-[#101012] hover:bg-zinc-900 border border-white/[0.07] font-mono-archive text-xs text-zinc-300 transition-colors">
+                        "What are some memes from the 2010s Social Era?"
+                    </button>
+                    <button type="button" class="prompt-chip w-full text-left p-3 rounded-xl bg-[#101012] hover:bg-zinc-900 border border-white/[0.07] font-mono-archive text-xs text-zinc-300 transition-colors">
+                        "Explain the meaning behind Rickrolling."
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Right Column: Interactive Chat Terminal -->
+            <section class="lg:col-span-8 bg-[#161619] border border-white/[0.08] rounded-2xl flex flex-col h-[620px] overflow-hidden shadow-2xl">
+                <!-- Terminal Top Bar -->
+                <div class="px-5 py-3.5 border-b border-white/[0.08] bg-[#121214] flex items-center justify-between">
+                    <div class="flex items-center gap-2 font-mono-archive text-xs text-zinc-300">
+                        <i data-lucide="bot" class="w-4 h-4 text-amber-300"></i>
+                        <span>historian@memearchive.local</span>
+                    </div>
+                    <span class="font-mono-archive text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/40">
+                        DB-GROUNDED MODE
+                    </span>
+                </div>
+
+                <!-- Message Feed -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4">
+                    <div class="flex items-start gap-3 max-w-2xl">
+                        <div class="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-blue-300"></i>
+                        </div>
+                        <div class="bg-[#1e1e22] border border-white/[0.07] rounded-2xl rounded-tl-none p-4 text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                            Welcome to the <strong>MemeArchive Research Desk</strong>. I cross-reference our curated database of viral artifacts, origins, and cultural timestamps. Ask me about any meme in the archive!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Form -->
+                <form id="chat-form" class="p-4 border-t border-white/[0.08] bg-[#121214] flex items-center gap-3">
+                    <input id="chat-input"
+                           type="text"
+                           required
+                           placeholder="Ask about meme origins, eras, or cultural impact..."
+                           class="flex-1 bg-[#18181b] border border-white/10 focus:border-amber-300 rounded-xl px-4 py-3 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 outline-none" />
+                    <button type="submit"
+                            class="px-5 py-3 rounded-xl bg-amber-300 hover:bg-amber-200 text-zinc-950 font-mono-archive text-xs font-semibold flex items-center gap-2 transition-colors">
+                        <span>Query</span>
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    </button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <div id="footer-root"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+<script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            renderNavbar('chatbot');
+            renderFooter();
+
+            let archiveMemes = [];
+            try {
+                archiveMemes = await MemeArchiveAPI.fetchAllMemes();
+            } catch (err) {
+                console.error('Failed to fetch memes for chatbot:', err);
+            }
+
+            const selectEl = document.getElementById('context-meme-select');
+            archiveMemes.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = `${m.catalogId} — ${m.name} (${m.firstDocumentedYear})`;
+                selectEl.appendChild(opt);
+            });
+
+            const params = new URLSearchParams(window.location.search);
+            const preselectedId = params.get('memeId');
+            if (preselectedId) {
+                selectEl.value = preselectedId;
+            }
+
+            const chatMessages = document.getElementById('chat-messages');
+            const chatForm = document.getElementById('chat-form');
+            const chatInput = document.getElementById('chat-input');
+
+            function escapeHtml(str) {
+                return str
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+            }
+
+            function formatBotText(text) {
+                return escapeHtml(text)
+                    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\n/g, '<br>');
+            }
+
+            function appendMessage(role, text, citationMeme = null) {
+                const wrapper = document.createElement('div');
+                if (role === 'user') {
+                    wrapper.className = 'flex justify-end';
+                    wrapper.innerHTML = `
+                        <div class="bg-[#1d4ed8] text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-lg text-xs sm:text-sm leading-relaxed shadow">
+                            ${escapeHtml(text)}
+                        </div>
+                    `;
+                } else {
+                    wrapper.className = 'flex items-start gap-3 max-w-2xl';
+                    wrapper.innerHTML = `
+                        <div class="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-blue-300"></i>
+                        </div>
+                        <div class="bg-[#1e1e22] border border-white/[0.07] rounded-2xl rounded-tl-none p-4 text-xs sm:text-sm text-zinc-200 leading-relaxed space-y-2.5">
+                            <p>${formatBotText(text)}</p>
+                            ${citationMeme ? `
+                                <a href="meme.html?id=${citationMeme.id}"
+                                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/40 border border-amber-300/30 font-mono-archive text-[11px] text-amber-300 hover:bg-black/60 transition-colors">
+                                    <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+                                    <span>Record: ${citationMeme.catalogId} — ${citationMeme.name}</span>
+                                </a>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+                chatMessages.appendChild(wrapper);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                if (window.lucide) lucide.createIcons();
+            }
+
+            function appendTypingIndicator() {
+                const indicator = document.createElement('div');
+                indicator.id = 'typing-indicator';
+                indicator.className = 'flex items-start gap-3 max-w-2xl';
+                indicator.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-blue-300 animate-spin"></i>
+                    </div>
+                    <div class="bg-[#1e1e22] border border-white/[0.07] rounded-2xl rounded-tl-none px-4 py-3 font-mono-archive text-xs text-zinc-400">
+                        Querying Gemini Archival Engine...
+                    </div>
+                `;
+                chatMessages.appendChild(indicator);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                if (window.lucide) lucide.createIcons();
+                return indicator;
+            }
+
+            chatForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const text = chatInput.value.trim();
+                if (!text) return;
+
+                appendMessage('user', text);
+                chatInput.value = '';
+                const loader = appendTypingIndicator();
+
+                try {
+                    const selectedMemeId = selectEl.value !== 'ALL' ? Number(selectEl.value) : null;
+                    const data = await MemeArchiveAPI.askHistorian(text, selectedMemeId);
+                    loader.remove();
+
+                    const citationMeme = data.citationMemeId
+                        ? archiveMemes.find(m => m.id === Number(data.citationMemeId))
+                        : null;
+
+                    appendMessage('bot', data.reply, citationMeme);
+                } catch (err) {
+                    loader.remove();
+                    appendMessage('bot', 'Unable to reach the archival engine right now. Please try again.');
+                }
+            });
+
+            document.querySelectorAll('.prompt-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    chatInput.value = btn.textContent.replace(/^"|"$/g, '').trim();
+                    chatForm.dispatchEvent(new Event('submit'));
+                });
+            });
+
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

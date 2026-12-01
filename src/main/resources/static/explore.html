@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Explore Catalog — MemeArchive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-zinc-950">
+
+    <div id="navbar-root"></div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-8 pb-16">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-white/[0.07]">
+            <div>
+                <div class="font-mono-archive text-[11px] text-zinc-500 mb-1">
+                    Source / Drawer / Registry / Full Catalog
+                </div>
+                <h1 class="font-serif-editorial text-4xl sm:text-5xl text-zinc-100">
+                    Archival Specimen Catalog
+                </h1>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1.5 rounded bg-white text-zinc-950 font-mono-archive text-xs font-medium flex items-center gap-1.5">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                    Grid View
+                </span>
+                <a href="timeline.html"
+                   class="px-3 py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-400 hover:text-white font-mono-archive text-xs flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="git-commit-horizontal" class="w-3.5 h-3.5"></i>
+                    Timeline View
+                </a>
+            </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+            <aside class="w-full lg:w-72 shrink-0 bg-[#161619] border border-white/[0.08] rounded-2xl p-5 lg:sticky lg:top-24 space-y-6">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-semibold text-sm text-zinc-100 tracking-tight">Search & Filter</h2>
+                    <button id="reset-filters-btn"
+                            class="font-mono-archive text-[11px] text-zinc-400 hover:text-amber-300 transition-colors">
+                        Reset
+                    </button>
+                </div>
+
+                <div class="relative">
+                    <input id="search-input"
+                           type="text"
+                           placeholder="Search memes, origins, tags..."
+                           class="w-full bg-[#101012] border border-white/[0.1] focus:border-amber-300/70 rounded-lg pl-3.5 pr-9 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition-colors" />
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute right-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-mono-archive text-[10px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                            Sort By
+                        </label>
+                        <select id="sort-select"
+                                class="w-full bg-[#101012] border border-white/[0.1] rounded-lg px-2.5 py-2 text-xs text-zinc-200 outline-none focus:border-amber-300/70">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="popular">Most Saved</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block font-mono-archive text-[10px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                            Featured
+                        </label>
+                        <button id="featured-toggle-btn"
+                                type="button"
+                                class="w-full py-2 px-2.5 rounded-lg border border-white/[0.1] bg-[#101012] text-zinc-400 hover:text-amber-300 text-xs flex items-center justify-center gap-1.5 transition-colors">
+                            <i data-lucide="star" class="w-3.5 h-3.5"></i>
+                            <span>Featured</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-mono-archive text-[10px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                        Filter by Era / Period
+                    </label>
+                    <select id="era-select"
+                            class="w-full bg-[#101012] border border-white/[0.1] rounded-lg px-3 py-2 text-xs text-zinc-200 outline-none focus:border-amber-300/70">
+                        <option value="ALL">All Eras</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-mono-archive text-[10px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                        Filter by Category
+                    </label>
+                    <select id="category-select"
+                            class="w-full bg-[#101012] border border-white/[0.1] rounded-lg px-3 py-2 text-xs text-zinc-200 outline-none focus:border-amber-300/70">
+                        <option value="ALL">All Categories</option>
+                    </select>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="font-mono-archive text-[10px] uppercase tracking-wider text-zinc-400">
+                            Filter by Tags
+                        </label>
+                    </div>
+                    <div id="tag-pills-container" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="pt-4 border-t border-white/[0.08] text-center font-mono-archive text-[11px] text-zinc-400">
+                    Showing <span id="visible-count" class="text-white font-semibold">0</span> of
+                    <span id="total-count" class="text-white font-semibold">0</span> artifacts
+                </div>
+            </aside>
+
+            <section class="flex-1 w-full">
+                <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+                <div id="empty-state" class="hidden py-20 text-center border border-dashed border-white/10 rounded-2xl bg-[#161619]/60">
+                    <p class="font-serif-editorial text-3xl text-zinc-200 mb-2">No matching records found</p>
+                    <p class="font-mono-archive text-xs text-zinc-500 mb-5">
+                        No archived memes match the active search query or tag filters.
+                    </p>
+                    <button id="empty-reset-btn"
+                            class="px-4 py-2 rounded-full bg-amber-300 text-zinc-950 font-mono-archive text-xs font-semibold hover:bg-amber-200 transition-colors">
+                        Clear All Filters
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="footer-root"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            renderNavbar('explore');
+            renderFooter();
+
+            let fetchedMemes = [];
+            try {
+                fetchedMemes = await MemeArchiveAPI.fetchAllMemes();
+            } catch (err) {
+                console.error('Failed to fetch memes from backend:', err);
+            }
+
+            const userFavData = await MemeArchiveAPI.fetchUserFavourites();
+            const savedIds = new Set(userFavData.memeIds || []);
+
+            const archiveItems = fetchedMemes.map(item => ({
+                ...item,
+                isLiked: savedIds.has(item.id)
+            }));
+
+            const state = {
+                search: '',
+                sort: 'newest',
+                featuredOnly: false,
+                era: 'ALL',
+                category: 'ALL',
+                selectedTag: null
+            };
+
+            const tagColorClasses = [
+                'bg-emerald-950/80 text-emerald-300 border-emerald-700/40',
+                'bg-sky-950/80 text-sky-300 border-sky-700/40',
+                'bg-amber-950/80 text-amber-300 border-amber-700/40',
+                'bg-rose-950/80 text-rose-300 border-rose-700/40',
+                'bg-purple-950/80 text-purple-300 border-purple-700/40',
+                'bg-cyan-950/80 text-cyan-300 border-cyan-700/40'
+            ];
+
+            const eraSelect = document.getElementById('era-select');
+            const categorySelect = document.getElementById('category-select');
+
+            [...new Set(archiveItems.map(m => m.era))].forEach(era => {
+                const opt = document.createElement('option');
+                opt.value = era;
+                opt.textContent = era;
+                eraSelect.appendChild(opt);
+            });
+
+            [...new Set(archiveItems.map(m => m.category))].forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                categorySelect.appendChild(opt);
+            });
+
+            function renderTagPills() {
+                const tagCounts = {};
+                archiveItems.forEach(m => {
+                    m.tags.forEach(t => {
+                        tagCounts[t] = (tagCounts[t] || 0) + 1;
+                    });
+                });
+
+                const container = document.getElementById('tag-pills-container');
+                container.innerHTML = Object.entries(tagCounts).map(([tag, count], idx) => {
+                    const isSelected = state.selectedTag === tag;
+                    const colorStyle = tagColorClasses[idx % tagColorClasses.length];
+                    return `
+                        <button type="button"
+                                data-tag="${tag}"
+                                class="tag-pill px-2.5 py-1 rounded-full border font-mono-archive text-[10px] transition-all ${
+                                    isSelected
+                                        ? 'ring-2 ring-amber-300 bg-amber-300 text-zinc-950 border-amber-300 font-semibold'
+                                        : `${colorStyle} hover:brightness-125`
+                                }">
+                            ${tag} (${count})
+                        </button>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('.tag-pill').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const clickedTag = btn.dataset.tag;
+                        state.selectedTag = state.selectedTag === clickedTag ? null : clickedTag;
+                        renderTagPills();
+                        renderCatalog();
+                    });
+                });
+            }
+
+            function renderCatalog() {
+                let filtered = archiveItems.filter(item => {
+                    const q = state.search.trim().toLowerCase();
+                    const matchesSearch = !q ||
+                        item.name.toLowerCase().includes(q) ||
+                        item.specimenNote.toLowerCase().includes(q) ||
+                        item.origin.toLowerCase().includes(q) ||
+                        item.catalogId.toLowerCase().includes(q) ||
+                        item.tags.some(t => t.toLowerCase().includes(q));
+
+                    const matchesFeatured = !state.featuredOnly || item.featured;
+                    const matchesEra = state.era === 'ALL' || item.era === state.era;
+                    const matchesCategory = state.category === 'ALL' || item.category === state.category;
+                    const matchesTag = !state.selectedTag || item.tags.includes(state.selectedTag);
+
+                    return matchesSearch && matchesFeatured && matchesEra && matchesCategory && matchesTag;
+                });
+
+                if (state.sort === 'newest') {
+                    filtered.sort((a, b) => b.firstDocumentedYear - a.firstDocumentedYear);
+                } else if (state.sort === 'oldest') {
+                    filtered.sort((a, b) => a.firstDocumentedYear - b.firstDocumentedYear);
+                } else if (state.sort === 'popular') {
+                    filtered.sort((a, b) => b.favourites - a.favourites);
+                }
+
+                document.getElementById('visible-count').textContent = filtered.length;
+                document.getElementById('total-count').textContent = archiveItems.length;
+
+                const grid = document.getElementById('catalog-grid');
+                const emptyState = document.getElementById('empty-state');
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = '';
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                grid.innerHTML = filtered.map(meme => `
+                    <article class="archive-card overflow-hidden flex flex-col">
+                        <div class="relative aspect-[4/3] bg-zinc-900 overflow-hidden group">
+                            <a href="meme.html?id=${meme.id}">
+                                <img src="${meme.imageUrl}"
+                                     alt="${meme.name}"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                            </a>
+
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-[10px] font-mono-archive text-zinc-200 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                                ${meme.firstDocumentedYear} · ${meme.category}
+                            </span>
+
+                            ${meme.featured ? `
+                                <span class="absolute top-3 right-3 w-7 h-7 rounded-full bg-black/70 backdrop-blur-md flex items-center justify-center text-amber-300" title="Featured Artifact">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-300"></i>
+                                </span>
+                            ` : ''}
+
+                            <a href="meme.html?id=${meme.id}"
+                               class="title-plate absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-md text-xs font-semibold text-white whitespace-nowrap hover:border-amber-300 transition-colors">
+                                ${meme.name}
+                            </a>
+                        </div>
+
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                                <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2 mb-3">
+                                    ${meme.specimenNote}
+                                </p>
+
+                                <div class="flex flex-wrap gap-1.5 mb-4">
+                                    ${meme.tags.slice(0, 3).map((tag, i) => `
+                                        <span class="px-2 py-0.5 rounded border font-mono-archive text-[10px] ${tagColorClasses[i % tagColorClasses.length]}">
+                                            ${tag}
+                                        </span>
+                                    `).join('')}
+                                    ${meme.tags.length > 3 ? `
+                                        <span class="px-2 py-0.5 rounded bg-white/[0.05] text-zinc-400 font-mono-archive text-[10px]">
+                                            +${meme.tags.length - 3}
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <div class="pt-3 border-t border-white/[0.07] flex items-center justify-between text-[11px] font-mono-archive text-zinc-400">
+                                <button type="button"
+                                        data-like-id="${meme.id}"
+                                        class="like-btn flex items-center gap-1.5 hover:text-rose-400 transition-colors ${meme.isLiked ? 'text-rose-400' : ''}">
+                                    <i data-lucide="heart" class="w-3.5 h-3.5 ${meme.isLiked ? 'fill-rose-400 text-rose-400' : ''}"></i>
+                                    <span>${meme.favourites}</span>
+                                </button>
+
+                                <a href="meme.html?id=${meme.id}"
+                                   class="flex items-center gap-1 text-zinc-300 hover:text-amber-300 transition-colors">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                    <span>Dossier</span>
+                                </a>
+
+                                <button type="button"
+                                        data-similar-cat="${meme.category}"
+                                        class="similar-btn flex items-center gap-1 hover:text-sky-300 transition-colors"
+                                        title="Filter by same category">
+                                    <i data-lucide="scan-search" class="w-3.5 h-3.5"></i>
+                                    <span>Similar</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `).join('');
+
+                grid.querySelectorAll('.like-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const id = Number(btn.dataset.likeId);
+                        const item = archiveItems.find(m => m.id === id);
+                        if (!item) return;
+
+                        try {
+                            const result = await MemeArchiveAPI.toggleFavourite(id);
+                            item.isLiked = result.liked;
+                            item.favourites = result.favourites;
+                            renderCatalog();
+                        } catch (err) {
+                            if (err.message === 'AUTH_REQUIRED') {
+                                window.location.href = 'login.html';
+                            } else {
+                                console.error('Failed to toggle favourite:', err);
+                            }
+                        }
+                    });
+                });
+
+                grid.querySelectorAll('.similar-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.category = btn.dataset.similarCat;
+                        categorySelect.value = state.category;
+                        renderCatalog();
+                    });
+                });
+
+                if (window.lucide) {
+                    lucide.createIcons();
+                }
+            }
+
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                state.search = e.target.value;
+                renderCatalog();
+            });
+
+            document.getElementById('sort-select').addEventListener('change', (e) => {
+                state.sort = e.target.value;
+                renderCatalog();
+            });
+
+            const featuredBtn = document.getElementById('featured-toggle-btn');
+            featuredBtn.addEventListener('click', () => {
+                state.featuredOnly = !state.featuredOnly;
+                featuredBtn.className = state.featuredOnly
+                    ? 'w-full py-2 px-2.5 rounded-lg border border-amber-300/60 bg-amber-300/15 text-amber-300 text-xs flex items-center justify-center gap-1.5 transition-colors'
+                    : 'w-full py-2 px-2.5 rounded-lg border border-white/[0.1] bg-[#101012] text-zinc-400 hover:text-amber-300 text-xs flex items-center justify-center gap-1.5 transition-colors';
+                renderCatalog();
+            });
+
+            eraSelect.addEventListener('change', (e) => {
+                state.era = e.target.value;
+                renderCatalog();
+            });
+
+            categorySelect.addEventListener('change', (e) => {
+                state.category = e.target.value;
+                renderCatalog();
+            });
+
+            function resetAllFilters() {
+                state.search = '';
+                state.sort = 'newest';
+                state.featuredOnly = false;
+                state.era = 'ALL';
+                state.category = 'ALL';
+                state.selectedTag = null;
+
+                document.getElementById('search-input').value = '';
+                document.getElementById('sort-select').value = 'newest';
+                eraSelect.value = 'ALL';
+                categorySelect.value = 'ALL';
+                featuredBtn.className = 'w-full py-2 px-2.5 rounded-lg border border-white/[0.1] bg-[#101012] text-zinc-400 hover:text-amber-300 text-xs flex items-center justify-center gap-1.5 transition-colors';
+
+                renderTagPills();
+                renderCatalog();
+            }
+
+            document.getElementById('reset-filters-btn').addEventListener('click', resetAllFilters);
+            document.getElementById('empty-reset-btn').addEventListener('click', resetAllFilters);
+
+            renderTagPills();
+            renderCatalog();
+        });
+    </script>
+</body>
+</html>

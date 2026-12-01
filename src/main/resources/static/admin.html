@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Curator Admin Desk — MemeArchive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-zinc-950">
+
+    <div id="navbar-root"></div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-8 pb-20">
+        
+        <!-- Header & Add Specimen Trigger -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-white/[0.07]">
+            <div>
+                <div class="font-mono-archive text-xs text-amber-300/90 mb-1">
+                    Restricted Clearance // Curator Control Panel
+                </div>
+                <h1 class="font-serif-editorial text-4xl sm:text-5xl text-zinc-100">
+                    Archive Management Desk
+                </h1>
+            </div>
+
+            <button id="open-add-modal-btn"
+                    class="px-4 py-2.5 rounded-full bg-amber-300 hover:bg-amber-200 text-zinc-950 font-mono-archive text-xs font-semibold flex items-center gap-2 self-start sm:self-auto transition-colors">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Catalog New Meme</span>
+            </button>
+        </div>
+
+        <!-- Repository Metrics Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+            <div class="bg-[#161619] border border-white/[0.08] rounded-xl p-5">
+                <div class="font-mono-archive text-[11px] text-zinc-400">Total Archived Memes</div>
+                <div id="stat-total-memes" class="font-serif-editorial text-4xl text-white mt-1">0</div>
+            </div>
+            <div class="bg-[#161619] border border-white/[0.08] rounded-xl p-5">
+                <div class="font-mono-archive text-[11px] text-zinc-400">Taxonomy Categories</div>
+                <div id="stat-total-cats" class="font-serif-editorial text-4xl text-amber-300 mt-1">0</div>
+            </div>
+            <div class="bg-[#161619] border border-white/[0.08] rounded-xl p-5">
+                <div class="font-mono-archive text-[11px] text-zinc-400">Verified Citations</div>
+                <div id="stat-total-sources" class="font-serif-editorial text-4xl text-sky-300 mt-1">0</div>
+            </div>
+            <div class="bg-[#161619] border border-white/[0.08] rounded-xl p-5">
+                <div class="font-mono-archive text-[11px] text-zinc-400">Total User Saves</div>
+                <div id="stat-total-favs" class="font-serif-editorial text-4xl text-emerald-300 mt-1">0</div>
+            </div>
+        </div>
+
+        <!-- Add / Edit Meme Form Drawer (Collapsible) -->
+        <div id="meme-form-panel" class="hidden mb-10 bg-[#161619] border border-amber-300/40 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-5">
+                <h2 id="form-drawer-title" class="font-serif-editorial text-2xl text-zinc-100">Catalog New Archival Specimen</h2>
+                <button id="close-add-modal-btn" type="button" class="text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="admin-add-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="hidden" id="edit-meme-id" value="" />
+
+                <div>
+                    <label class="block font-mono-archive text-[11px] text-zinc-400 mb-1">Meme Name *</label>
+                    <input id="new-name" type="text" required placeholder="e.g., Keyboard Cat"
+                           class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-300" />
+                </div>
+
+                <div>
+                    <label class="block font-mono-archive text-[11px] text-zinc-400 mb-1">Category *</label>
+                    <input id="new-category" type="text" list="category-options" required placeholder="e.g., Animal & Musical"
+                           class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-300" />
+                    <datalist id="category-options"></datalist>
+                </div>
+
+                <div>
+                    <label class="block font-mono-archive text-[11px] text-zinc-400 mb-1">First Documented Year *</label>
+                    <input id="new-first-year" type="number" required value="2007"
+                           class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-300" />
+                </div>
+
+                <div>
+                    <label class="block font-mono-archive text-[11px] text-zinc-400 mb-1">Popularization Year *</label>
+                    <input id="new-peak-year" type="number" required value="2009"
+                           class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-300" />
+                </div>
+
+                <div>
+                    <label class="block font-mono-archive text-[11px] text-zinc-400 mb-1">Era Label (Optional)</label>
+                    <input id="new-era" type="text" placeholder="e.g., 2000s Forum Era (auto-derived if blank)"
+                           class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-300" />
+                </div>
+
+                <div>
+                    <label class="block font-mono-archive text-[11px] text-zinc-400 mb-1">Tags (Comma-separated)</label>
+                    <input id="new-tags" type="text" placeholder="e.g., youtube,cat,music,viral"
+                           class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-300" />
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block font-mono-archive text-[11px] text-zinc-400 mb-1">Image URL *</label>
+                    <input id="new-img" type="url" required value="https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=80"
+                           class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-300" />
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block font-mono-archive text-[11px] text-zinc-400 mb-1">Origin Story *</label>
+                    <textarea id="new-origin" rows="2" required placeholder="Document where and when this artifact first appeared..."
+                              class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-300"></textarea>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block font-mono-archive text-[11px] text-zinc-400 mb-1">Cultural Meaning *</label>
+                    <textarea id="new-meaning" rows="2" required placeholder="Explain its cultural impact and evolution..."
+                              class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-300"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-mono-archive text-[11px] text-zinc-400 mb-1">Reference Citation Title (Optional)</label>
+                    <input id="new-source-title" type="text" placeholder="e.g., Know Your Meme — Keyboard Cat"
+                           class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-300" />
+                </div>
+
+                <div>
+                    <label class="block font-mono-archive text-[11px] text-zinc-400 mb-1">Reference Citation URL (Optional)</label>
+                    <input id="new-source-url" type="url" placeholder="https://knowyourmeme.com/..."
+                           class="w-full bg-[#101012] border border-white/10 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-300" />
+                </div>
+
+                <div class="md:col-span-2 flex items-center justify-between gap-3 pt-2">
+                    <label class="inline-flex items-center gap-2 font-mono-archive text-xs text-zinc-300 cursor-pointer">
+                        <input id="new-featured" type="checkbox" class="accent-amber-300 rounded" />
+                        <span>Feature on Index Frontpage</span>
+                    </label>
+
+                    <button id="form-submit-btn" type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-zinc-950 font-mono-archive text-xs font-semibold">
+                        Save Record to Table
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Archival Records Management Table -->
+        <div class="bg-[#161619] border border-white/[0.08] rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
+                <h2 class="font-semibold text-sm text-zinc-100">Indexed Meme Records</h2>
+                <span class="font-mono-archive text-[11px] text-zinc-500">Live MySQL Database Sync</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-white/[0.07] font-mono-archive text-[10px] uppercase tracking-wider text-zinc-400 bg-[#121214]">
+                            <th class="py-3.5 px-5">Catalog ID</th>
+                            <th class="py-3.5 px-5">Artifact</th>
+                            <th class="py-3.5 px-5">Category</th>
+                            <th class="py-3.5 px-5">Timeline</th>
+                            <th class="py-3.5 px-5">Saves</th>
+                            <th class="py-3.5 px-5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-table-body" class="divide-y divide-white/[0.06] text-xs">
+                        <!-- Rendered via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer-root"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            renderNavbar('admin');
+            renderFooter();
+
+            const session = await MemeArchiveAPI.getCurrentUser();
+            if (!session || !session.authenticated || session.role !== 'ADMIN') {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            let records = [];
+            let categories = [];
+            try {
+                [records, categories] = await Promise.all([
+                    MemeArchiveAPI.fetchAllMemes(),
+                    MemeArchiveAPI.fetchCategories()
+                ]);
+            } catch (err) {
+                console.error('Failed to load admin records:', err);
+            }
+
+            const formPanel = document.getElementById('meme-form-panel');
+            const formTitle = document.getElementById('form-drawer-title');
+            const submitBtn = document.getElementById('form-submit-btn');
+            const adminForm = document.getElementById('admin-add-form');
+
+            function syncCategoryDatalist() {
+                const datalist = document.getElementById('category-options');
+                datalist.innerHTML = categories
+                    .map(c => `<option value="${c.name}"></option>`)
+                    .join('');
+            }
+
+            function resetFormToCreateMode() {
+                adminForm.reset();
+                document.getElementById('edit-meme-id').value = '';
+                document.getElementById('new-first-year').value = 2007;
+                document.getElementById('new-peak-year').value = 2009;
+                document.getElementById('new-img').value = 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=80';
+                formTitle.textContent = 'Catalog New Archival Specimen';
+                submitBtn.textContent = 'Save Record to Table';
+            }
+
+            function openEditDrawer(item) {
+                document.getElementById('edit-meme-id').value = item.id;
+                document.getElementById('new-name').value = item.name;
+                document.getElementById('new-category').value = item.category;
+                document.getElementById('new-first-year').value = item.firstDocumentedYear;
+                document.getElementById('new-peak-year').value = item.popularizationYear;
+                document.getElementById('new-era').value = item.era || '';
+                document.getElementById('new-tags').value = Array.isArray(item.tags) ? item.tags.join(', ') : '';
+                document.getElementById('new-img').value = item.imageUrl;
+                document.getElementById('new-origin').value = item.origin;
+                document.getElementById('new-meaning').value = item.meaning;
+                document.getElementById('new-featured').checked = Boolean(item.featured);
+                document.getElementById('new-source-title').value = '';
+                document.getElementById('new-source-url').value = '';
+
+                formTitle.textContent = `Edit Specimen // ${item.catalogId}`;
+                submitBtn.textContent = 'Update Archival Record';
+                formPanel.classList.remove('hidden');
+                formPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function refreshAdminView() {
+                syncCategoryDatalist();
+                document.getElementById('stat-total-memes').textContent = records.length;
+                document.getElementById('stat-total-cats').textContent = Math.max(categories.length, new Set(records.map(r => r.category)).size);
+                document.getElementById('stat-total-sources').textContent = records.reduce((acc, r) => acc + (r.sources ? r.sources.length : 0), 0);
+                document.getElementById('stat-total-favs').textContent = records.reduce((acc, r) => acc + r.favourites, 0).toLocaleString();
+
+                const tbody = document.getElementById('admin-table-body');
+                tbody.innerHTML = records.map(item => `
+                    <tr class="hover:bg-white/[0.02] transition-colors">
+                        <td class="py-3.5 px-5 font-mono-archive text-amber-300">${item.catalogId}</td>
+                        <td class="py-3.5 px-5">
+                            <div class="flex items-center gap-3">
+                                <img src="${item.imageUrl}" alt="${item.name}" class="w-9 h-9 rounded object-cover bg-zinc-900" />
+                                <div>
+                                    <span class="font-medium text-zinc-100">${item.name}</span>
+                                    ${item.featured ? '<span class="ml-2 px-1.5 py-0.5 rounded bg-amber-300/15 border border-amber-300/40 font-mono-archive text-[9px] text-amber-300">FEATURED</span>' : ''}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-5 font-mono-archive text-zinc-300">${item.category}</td>
+                        <td class="py-3.5 px-5 font-mono-archive text-zinc-400">${item.firstDocumentedYear} → ${item.popularizationYear}</td>
+                        <td class="py-3.5 px-5 font-mono-archive text-zinc-300">♥ ${item.favourites}</td>
+                        <td class="py-3.5 px-5 text-right space-x-1.5">
+                            <button type="button" data-feat-id="${item.id}" title="Toggle Featured"
+                                    class="feature-row-btn inline-flex items-center px-2 py-1 rounded ${item.featured ? 'bg-amber-300/20 text-amber-300 border border-amber-300/40' : 'bg-white/[0.06] text-zinc-400 hover:text-zinc-200'} font-mono-archive text-[11px]">
+                                ★
+                            </button>
+                            <a href="meme.html?id=${item.id}" class="inline-flex items-center px-2.5 py-1 rounded bg-white/[0.06] hover:bg-white/[0.12] font-mono-archive text-[11px] text-zinc-200">
+                                View
+                            </a>
+                            <button type="button" data-edit-id="${item.id}" class="edit-row-btn inline-flex items-center px-2.5 py-1 rounded bg-sky-950/80 hover:bg-sky-900 border border-sky-700/40 font-mono-archive text-[11px] text-sky-300">
+                                Edit
+                            </button>
+                            <button type="button" data-del-id="${item.id}" class="delete-row-btn inline-flex items-center px-2.5 py-1 rounded bg-rose-950/80 hover:bg-rose-900 border border-rose-700/40 font-mono-archive text-[11px] text-rose-300">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                tbody.querySelectorAll('.feature-row-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const id = Number(btn.dataset.featId);
+                        const target = records.find(r => r.id === id);
+                        if (!target) return;
+                        try {
+                            const updated = await MemeArchiveAPI.updateMeme(id, {
+                                catalogId: target.catalogId,
+                                name: target.name,
+                                era: target.era,
+                                imageUrl: target.imageUrl,
+                                specimenNote: target.specimenNote,
+                                origin: target.origin,
+                                meaning: target.meaning,
+                                firstDocumentedYear: target.firstDocumentedYear,
+                                popularizationYear: target.popularizationYear,
+                                tags: Array.isArray(target.tags) ? target.tags.join(',') : '',
+                                featured: !target.featured
+                            }, target.categoryId);
+                            records = records.map(r => (r.id === id ? updated : r));
+                            refreshAdminView();
+                        } catch (err) {
+                            alert('Failed to update featured flag: ' + err.message);
+                        }
+                    });
+                });
+
+                tbody.querySelectorAll('.edit-row-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = Number(btn.dataset.editId);
+                        const target = records.find(r => r.id === id);
+                        if (target) openEditDrawer(target);
+                    });
+                });
+
+                tbody.querySelectorAll('.delete-row-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const id = Number(btn.dataset.delId);
+                        if (!confirm('Permanently delete this archival specimen from MySQL?')) return;
+                        try {
+                            await MemeArchiveAPI.deleteMeme(id);
+                            records = records.filter(r => r.id !== id);
+                            refreshAdminView();
+                        } catch (err) {
+                            alert('Failed to delete record from MySQL: ' + err.message);
+                        }
+                    });
+                });
+            }
+
+            document.getElementById('open-add-modal-btn').addEventListener('click', () => {
+                resetFormToCreateMode();
+                formPanel.classList.remove('hidden');
+            });
+            document.getElementById('close-add-modal-btn').addEventListener('click', () => {
+                resetFormToCreateMode();
+                formPanel.classList.add('hidden');
+            });
+
+            adminForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const editId = document.getElementById('edit-meme-id').value;
+                const firstYear = Number(document.getElementById('new-first-year').value);
+                const peakYear = Number(document.getElementById('new-peak-year').value);
+                const categoryName = document.getElementById('new-category').value.trim();
+                const originText = document.getElementById('new-origin').value.trim();
+                const customEra = document.getElementById('new-era').value.trim();
+                const decade = customEra || `${Math.floor(firstYear / 10) * 10}s`;
+                const tagsInput = document.getElementById('new-tags').value.trim();
+                const isFeatured = document.getElementById('new-featured').checked;
+                const sourceTitle = document.getElementById('new-source-title').value.trim();
+                const sourceUrl = document.getElementById('new-source-url').value.trim();
+
+                try {
+                    let matchedCat = categories.find(
+                        c => c.name.toLowerCase() === categoryName.toLowerCase()
+                    );
+                    if (!matchedCat) {
+                        matchedCat = await MemeArchiveAPI.createCategory(
+                            categoryName,
+                            `Curator-added taxonomy: ${categoryName}`
+                        );
+                        categories.push(matchedCat);
+                    }
+
+                    const existingItem = editId ? records.find(r => r.id === Number(editId)) : null;
+
+                    const payload = {
+                        catalogId: existingItem
+                            ? existingItem.catalogId
+                            : `ARC-${firstYear}-${String(records.length + 1).padStart(3, '0')}`,
+                        name: document.getElementById('new-name').value.trim(),
+                        era: decade,
+                        firstDocumentedYear: firstYear,
+                        popularizationYear: peakYear,
+                        imageUrl: document.getElementById('new-img').value.trim(),
+                        origin: originText,
+                        meaning: document.getElementById('new-meaning').value.trim(),
+                        specimenNote: originText,
+                        tags: tagsInput || `${categoryName},${decade}`,
+                        featured: isFeatured
+                    };
+
+                    let savedRecord;
+                    if (editId) {
+                        savedRecord = await MemeArchiveAPI.updateMeme(Number(editId), payload, matchedCat.id);
+                    } else {
+                        savedRecord = await MemeArchiveAPI.createMeme(payload, matchedCat.id);
+                    }
+
+                    if (sourceTitle && sourceUrl) {
+                        await MemeArchiveAPI.addSource(savedRecord.id, sourceTitle, sourceUrl, '');
+                        savedRecord = await MemeArchiveAPI.fetchMemeById(savedRecord.id);
+                    }
+
+                    if (editId) {
+                        records = records.map(r => (r.id === Number(editId) ? savedRecord : r));
+                    } else {
+                        records.unshift(savedRecord);
+                    }
+
+                    resetFormToCreateMode();
+                    formPanel.classList.add('hidden');
+                    refreshAdminView();
+                } catch (err) {
+                    alert('Failed to save record to MySQL: ' + err.message);
+                }
+            });
+
+            refreshAdminView();
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

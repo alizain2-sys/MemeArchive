@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Archival Dossier — MemeArchive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-zinc-950">
+
+    <div id="navbar-root"></div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-8 pb-16">
+        <!-- Breadcrumb & Back Link -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-white/[0.07]">
+            <div class="font-mono-archive text-xs text-zinc-500 flex items-center gap-2">
+                <a href="index.html" class="hover:text-zinc-300">Source</a>
+                <span>/</span>
+                <a href="explore.html" class="hover:text-zinc-300">Catalog</a>
+                <span>/</span>
+                <span id="dossier-crumb-id" class="text-amber-300">ARC-0000</span>
+            </div>
+
+            <a href="explore.html"
+               class="inline-flex items-center gap-2 font-mono-archive text-xs text-zinc-400 hover:text-white transition-colors">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                <span>Return to Catalog</span>
+            </a>
+        </div>
+
+        <!-- Two-Column Dossier Stage -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            
+            <!-- Left Column: Physical Specimen Polaroid + Manila Metadata Folder -->
+            <div class="lg:col-span-5 space-y-8">
+                <div class="archival-photo-frame -rotate-1">
+                    <div class="relative aspect-[4/3] bg-zinc-900 overflow-hidden border border-stone-300">
+                        <img id="dossier-img" src="" alt="" class="w-full h-full object-cover" />
+                        <div id="dossier-badge" class="absolute top-3 left-3 px-2.5 py-1 bg-black/80 text-white font-mono-archive text-[10px] rounded">
+                            SPECIMEN
+                        </div>
+                    </div>
+                    <div class="pt-3 px-1 flex items-center justify-between text-stone-800 font-mono-archive text-xs">
+                        <span id="dossier-caption" class="font-semibold">Artifact Plate</span>
+                        <span id="dossier-years" class="text-stone-500 text-[11px]">1998 — 1999</span>
+                    </div>
+                </div>
+
+                <!-- Manila Index Card -->
+                <div class="manila-folder p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-stone-800/20 pb-3">
+                        <span class="font-mono-archive text-xs font-semibold uppercase tracking-wider text-stone-900">
+                            Catalog Index Record
+                        </span>
+                        <span id="dossier-cat-id" class="font-mono-archive text-xs font-semibold text-stone-700">
+                            ARC-1998-001
+                        </span>
+                    </div>
+
+                    <dl class="grid grid-cols-2 gap-4 font-mono-archive text-xs text-stone-800">
+                        <div>
+                            <dt class="text-[10px] uppercase text-stone-600">First Documented</dt>
+                            <dd id="meta-first-year" class="font-semibold text-sm mt-0.5">1998</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] uppercase text-stone-600">Viral Popularization</dt>
+                            <dd id="meta-peak-year" class="font-semibold text-sm mt-0.5">1999</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] uppercase text-stone-600">Taxonomy Category</dt>
+                            <dd id="meta-category" class="font-semibold mt-0.5">Early Web</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] uppercase text-stone-600">Cultural Era</dt>
+                            <dd id="meta-era" class="font-semibold mt-0.5">1990s Web 1.0</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Right Column: Editorial History, Meaning, Sources & AI Historian Prompt -->
+            <div class="lg:col-span-7 space-y-8">
+                <div>
+                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                        <span id="dossier-featured-pill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-300/15 border border-amber-300/40 text-amber-300 font-mono-archive text-[11px]">
+                            ★ Featured Remnant
+                        </span>
+                        <span id="dossier-era-pill" class="px-2.5 py-0.5 rounded-full bg-white/[0.06] text-zinc-300 font-mono-archive text-[11px]">
+                            Era
+                        </span>
+                    </div>
+
+                    <h1 id="dossier-title" class="font-serif-editorial text-5xl sm:text-6xl text-zinc-100 leading-none mb-4">
+                        Meme Name
+                    </h1>
+
+                    <p id="dossier-summary" class="font-mono-archive text-xs sm:text-sm text-zinc-300 leading-relaxed bg-[#18181b] border border-white/[0.08] rounded-xl p-4">
+                        Summary note
+                    </p>
+                </div>
+
+                <!-- Action Bar: Save Favourite + Ask AI Historian -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="dossier-fav-btn"
+                            class="px-4 py-2.5 rounded-full bg-[#18181b] hover:bg-zinc-800 border border-white/15 text-xs font-mono-archive text-zinc-200 flex items-center gap-2 transition-colors">
+                        <i data-lucide="heart" id="dossier-fav-icon" class="w-4 h-4 text-rose-400"></i>
+                        <span>Save to Collection (<span id="dossier-fav-count">0</span>)</span>
+                    </button>
+
+                    <a id="ask-ai-link"
+                       href="chatbot.html"
+                       class="px-5 py-2.5 rounded-full bg-[#1d4ed8] hover:bg-blue-600 text-white text-xs font-mono-archive font-medium flex items-center gap-2 shadow-lg transition-colors">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                        <span>Ask AI Historian About This Meme</span>
+                    </a>
+                </div>
+
+                <!-- Origin Story & Cultural Meaning Sections -->
+                <div class="grid grid-cols-1 gap-6">
+                    <section class="bg-[#161619] border border-white/[0.08] rounded-2xl p-6">
+                        <div class="flex items-center gap-2 font-mono-archive text-xs uppercase tracking-wider text-amber-300 mb-3">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            <span>01 // Provenance & Origin Story</span>
+                        </div>
+                        <p id="dossier-origin" class="text-sm text-zinc-300 leading-relaxed"></p>
+                    </section>
+
+                    <section class="bg-[#161619] border border-white/[0.08] rounded-2xl p-6">
+                        <div class="flex items-center gap-2 font-mono-archive text-xs uppercase tracking-wider text-sky-300 mb-3">
+                            <i data-lucide="book-open" class="w-4 h-4"></i>
+                            <span>02 // Cultural Meaning & Significance</span>
+                        </div>
+                        <p id="dossier-meaning" class="text-sm text-zinc-300 leading-relaxed"></p>
+                    </section>
+                </div>
+
+                <!-- Archival Tags -->
+                <div>
+                    <h3 class="font-mono-archive text-[11px] uppercase tracking-wider text-zinc-500 mb-2.5">
+                        Indexed Taxonomy Tags
+                    </h3>
+                    <div id="dossier-tags" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Verified Historical Sources -->
+                <section class="bg-[#161619] border border-white/[0.08] rounded-2xl p-6">
+                    <h3 class="font-mono-archive text-xs uppercase tracking-wider text-zinc-300 mb-4 flex items-center gap-2">
+                        <i data-lucide="link" class="w-4 h-4 text-emerald-400"></i>
+                        <span>03 // Primary Sources & Citations</span>
+                    </h3>
+                    <ul id="dossier-sources" class="space-y-2.5 font-mono-archive text-xs"></ul>
+                </section>
+            </div>
+        </div>
+
+        <!-- Related Artifacts Section -->
+        <section class="mt-20 pt-10 border-t border-white/[0.07]">
+            <h2 class="font-serif-editorial text-3xl text-zinc-100 mb-6">
+                Related Specimens in Repository
+            </h2>
+            <div id="related-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+        </section>
+    </main>
+
+    <div id="footer-root"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            renderNavbar('explore');
+            renderFooter();
+
+            const params = new URLSearchParams(window.location.search);
+            const requestedId = Number(params.get('id')) || 1;
+
+            let allMemes = [];
+            let meme = null;
+            try {
+                allMemes = await MemeArchiveAPI.fetchAllMemes();
+                meme = await MemeArchiveAPI.fetchMemeById(requestedId);
+            } catch (err) {
+                meme = allMemes.find(m => m.id === requestedId) || allMemes[0];
+            }
+            if (!meme) return;
+
+            document.title = `${meme.name} (${meme.catalogId}) — MemeArchive`;
+            document.getElementById('dossier-crumb-id').textContent = meme.catalogId;
+            document.getElementById('dossier-img').src = meme.imageUrl;
+            document.getElementById('dossier-img').alt = meme.name;
+            document.getElementById('dossier-badge').textContent = `SPECIMEN ${meme.catalogId}`;
+            document.getElementById('dossier-caption').textContent = meme.name;
+            document.getElementById('dossier-years').textContent = `${meme.firstDocumentedYear} — ${meme.popularizationYear}`;
+
+            document.getElementById('dossier-cat-id').textContent = meme.catalogId;
+            document.getElementById('meta-first-year').textContent = meme.firstDocumentedYear;
+            document.getElementById('meta-peak-year').textContent = meme.popularizationYear;
+            document.getElementById('meta-category').textContent = meme.category;
+            document.getElementById('meta-era').textContent = meme.era;
+
+            if (meme.featured) {
+                document.getElementById('dossier-featured-pill').classList.remove('hidden');
+            }
+            document.getElementById('dossier-era-pill').textContent = meme.era;
+            document.getElementById('dossier-title').textContent = meme.name;
+            document.getElementById('dossier-summary').textContent = meme.specimenNote;
+            document.getElementById('dossier-origin').textContent = meme.origin;
+            document.getElementById('dossier-meaning').textContent = meme.meaning;
+
+            // Link directly to AI Historian with preloaded meme context
+            document.getElementById('ask-ai-link').href = `chatbot.html?memeId=${meme.id}`;
+
+            // Database-Persisted Favourite Toggle
+            const userFavData = await MemeArchiveAPI.fetchUserFavourites();
+            const savedIds = new Set(userFavData.memeIds || []);
+            let liked = savedIds.has(meme.id);
+            let favCount = meme.favourites;
+
+            const favCountEl = document.getElementById('dossier-fav-count');
+            const favIconEl = document.getElementById('dossier-fav-icon');
+            favCountEl.textContent = favCount;
+            if (liked) {
+                favIconEl.classList.add('fill-rose-400');
+            }
+
+            document.getElementById('dossier-fav-btn').addEventListener('click', async () => {
+                try {
+                    const result = await MemeArchiveAPI.toggleFavourite(meme.id);
+                    liked = result.liked;
+                    favCount = result.favourites;
+                    favCountEl.textContent = favCount;
+                    const icon = document.getElementById('dossier-fav-icon');
+                    if (icon) {
+                        if (liked) {
+                            icon.classList.add('fill-rose-400');
+                        } else {
+                            icon.classList.remove('fill-rose-400');
+                        }
+                    }
+                } catch (err) {
+                    if (err.message === 'AUTH_REQUIRED') {
+                        window.location.href = 'login.html';
+                    } else {
+                        console.error('Failed to toggle favourite:', err);
+                    }
+                }
+            });
+
+            // Tags
+            document.getElementById('dossier-tags').innerHTML = meme.tags.map(tag => `
+                <a href="explore.html"
+                   class="px-3 py-1 rounded-full bg-white/[0.05] hover:bg-amber-300/20 border border-white/10 font-mono-archive text-xs text-zinc-300 transition-colors">
+                    #${tag}
+                </a>
+            `).join('');
+
+            // Sources
+            document.getElementById('dossier-sources').innerHTML = meme.sources.map(src => `
+                <li class="flex items-center justify-between gap-4 p-3 rounded-lg bg-[#101012] border border-white/[0.06]">
+                    <span class="text-zinc-200">${src.title}</span>
+                    <a href="${src.url}" target="_blank" rel="noopener noreferrer"
+                       class="text-amber-300 hover:underline flex items-center gap-1 shrink-0">
+                        <span>Verify</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </li>
+            `).join('');
+
+            // Related Memes (excluding current)
+            const related = allMemes.filter(m => m.id !== meme.id).slice(0, 3);
+            document.getElementById('related-grid').innerHTML = related.map(rel => `
+                <a href="meme.html?id=${rel.id}" class="archive-card p-4 flex items-center gap-4">
+                    <img src="${rel.imageUrl}" alt="${rel.name}" class="w-20 h-20 rounded-lg object-cover shrink-0 bg-zinc-900" />
+                    <div class="min-w-0">
+                        <div class="font-mono-archive text-[10px] text-amber-300">${rel.firstDocumentedYear} · ${rel.catalogId}</div>
+                        <h3 class="font-semibold text-sm text-zinc-100 truncate mt-0.5">${rel.name}</h3>
+                        <p class="text-xs text-zinc-400 line-clamp-2 mt-1">${rel.specimenNote}</p>
+                    </div>
+                </a>
+            `).join('');
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

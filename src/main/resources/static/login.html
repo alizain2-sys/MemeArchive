@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Archivist Log In — MemeArchive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-zinc-950">
+
+    <div id="navbar-root"></div>
+
+    <main class="flex-1 flex items-center justify-center px-4 py-16">
+        <div class="w-full max-w-md bg-[#161619] border border-white/[0.08] rounded-2xl p-8 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="w-12 h-12 rounded-full border border-zinc-600 flex items-center justify-center mx-auto mb-4 bg-zinc-900">
+                    <i data-lucide="key-round" class="w-5 h-5 text-amber-300"></i>
+                </div>
+                <div class="font-mono-archive text-[10px] uppercase tracking-widest text-zinc-500">
+                    Repository Clearance // Access Portal
+                </div>
+                <h1 class="font-serif-editorial text-4xl text-zinc-100 mt-1">
+                    Archivist Sign In
+                </h1>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block font-mono-archive text-xs text-zinc-400 mb-1.5">Email or Username</label>
+                    <input type="text" required placeholder="name@memearchive.org" id="login-identifier"
+                           class="w-full bg-[#101012] border border-white/10 focus:border-amber-300 rounded-xl px-4 py-2.5 text-sm text-zinc-100 outline-none" />
+                </div>
+
+                <div>
+                    <label class="block font-mono-archive text-xs text-zinc-400 mb-1.5">Passcode</label>
+                    <input type="password" required placeholder="••••••••" id="login-password"
+                           class="w-full bg-[#101012] border border-white/10 focus:border-amber-300 rounded-xl px-4 py-2.5 text-sm text-zinc-100 outline-none" />
+                </div>
+
+                <div id="login-feedback" class="hidden p-3 rounded-lg bg-emerald-950/70 border border-emerald-600/40 font-mono-archive text-xs text-emerald-300">
+                    Credentials validated. Redirecting...
+                </div>
+
+                <button type="submit"
+                        class="w-full py-3 rounded-xl bg-amber-300 hover:bg-amber-200 text-zinc-950 font-mono-archive text-xs font-semibold transition-colors">
+                    Authenticate Session
+                </button>
+            </form>
+
+            <p class="mt-6 text-center font-mono-archive text-xs text-zinc-500">
+                Need an archivist pass?
+                <a href="register.html" class="text-amber-300 hover:underline">Register new account</a>
+            </p>
+        </div>
+    </main>
+
+    <div id="footer-root"></div>
+    <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavbar();
+            renderFooter();
+
+            const form = document.getElementById('login-form');
+            const feedback = document.getElementById('login-feedback');
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const identifier = document.getElementById('login-identifier').value.trim();
+                const password = document.getElementById('login-password').value;
+
+                feedback.classList.remove('hidden', 'bg-red-950/70', 'border-red-600/40', 'text-red-300');
+                feedback.classList.add('bg-emerald-950/70', 'border-emerald-600/40', 'text-emerald-300');
+                feedback.textContent = 'Verifying credentials...';
+
+                try {
+                    const user = await MemeArchiveAPI.login(identifier, password);
+                    feedback.textContent = `Welcome back, @${user.username}. Redirecting...`;
+                    setTimeout(() => {
+                        window.location.href = user.role === 'ADMIN' ? 'admin.html' : 'index.html';
+                    }, 700);
+                } catch (err) {
+                    feedback.classList.remove('bg-emerald-950/70', 'border-emerald-600/40', 'text-emerald-300');
+                    feedback.classList.add('bg-red-950/70', 'border-red-600/40', 'text-red-300');
+                    feedback.textContent = err.message;
+                }
+            });
+
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
