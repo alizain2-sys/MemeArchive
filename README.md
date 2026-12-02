@@ -34,3 +34,8 @@ MemeArchive is a full-stack web application designed as an interactive digital m
 
    gemini.api.key=YOUR_GEMINI_API_KEY
    gemini.model=gemini-3.8-flash
+
+### 3. Compilation and Run
+1. Open backend/ from the repository in IDE:
+    .\mvnw.cmd spring-boot:run   
+2. Open Browser on http://localhost:8080/index.html
