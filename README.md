@@ -37,5 +37,8 @@ MemeArchive is a full-stack web application designed as an interactive digital m
 
 ### 3. Compilation and Run
 1. Open backend/ from the repository in IDE:
-    .\mvnw.cmd spring-boot:run   
+.\mvnw.cmd spring-boot:run   
+- from root:
+   cd backend
+  .\mvnw.cmd spring-boot:run   
 2. Open Browser on http://localhost:8080/index.html
